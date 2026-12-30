@@ -1,0 +1,14 @@
+**/.env
+**/.env.*
+!**/.env.example
+**/vendor/
+**/node_modules/
+**/auth.json
+**/*.log
+**/*.sqlite
+**/*.sqlite3
+**/*.sql
+**/*.pem
+**/*.key
+**/.DS_Store
+**/Thumbs.db

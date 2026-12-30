@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Gym Manager | النموذج المحلي</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="prototype.js"></script>
+</head>
+<body>
+  <a class="skip" href="#content">الانتقال إلى المحتوى</a>
+  <header class="demo-bar">
+    <div class="demo-info"><b>Gym Manager</b><span>معاينة التصميم المحلي</span></div>
+    <div class="demo-controls">
+      <label for="preview-role">معاينة دور</label>
+      <select id="preview-role">
+        <option value="public">زائر</option>
+        <option value="member">عضو</option>
+        <option value="trainer">مدرّب</option>
+        <option value="owner">صاحب النادي</option>
+        <option value="admin">مشرف المنصة</option>
+      </select>
+      <a class="demo-reset" href="screens.html">دليل الشاشات</a>
+      <button class="demo-reset" type="button" id="reset-demo">إعادة ضبط المعاينة</button>
+    </div>
+  </header>
+  <div id="workspace" class="design-frame"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <noscript>فعّل JavaScript في المتصفح لفتح شاشات النموذج.</noscript>
+</body>
+</html>

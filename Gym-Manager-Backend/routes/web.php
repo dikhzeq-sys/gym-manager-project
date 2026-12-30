@@ -1,0 +1,81 @@
+<?php
+
+use App\Http\Controllers\AccountController;
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AttendanceController;
+use App\Http\Controllers\BookingController;
+use App\Http\Controllers\ClubController;
+use App\Http\Controllers\ClubMemberController;
+use App\Http\Controllers\ExpiryNotificationController;
+use App\Http\Controllers\PlanController;
+use App\Http\Controllers\SubscriptionController;
+use App\Http\Controllers\SupportToolsController;
+use App\Http\Controllers\TrainerController;
+use App\Http\Middleware\ActiveAccount;
+use Illuminate\Support\Facades\Route;
+
+Route::prefix('api/v1')->group(function (): void {
+    Route::get('/csrf', fn () => response()->noContent());
+    Route::post('/register', [AccountController::class, 'register'])->middleware('throttle:6,1,registration');
+    Route::post('/login', [AccountController::class, 'login'])->middleware('throttle:10,1,login');
+    Route::post('/forgot-password', [AccountController::class, 'forgotPassword'])->middleware('throttle:5,1,recovery');
+    Route::post('/reset-password', [AccountController::class, 'resetPassword'])->middleware('throttle:5,1,reset');
+    Route::get('/clubs', [ClubController::class, 'index']);
+    Route::get('/clubs/{club}', [ClubController::class, 'show']);
+    Route::get('/clubs/{club}/slots', [BookingController::class, 'slots']);
+    Route::get('/clubs/{club}/plans', [PlanController::class, 'published']);
+    Route::post('/payment-webhook', [SubscriptionController::class, 'webhook'])->middleware('throttle:120,1,webhook');
+
+    Route::middleware('auth')->group(function (): void {
+        Route::post('/logout', [AccountController::class, 'logout']);
+        Route::middleware(ActiveAccount::class)->group(function (): void {
+            Route::get('/me', [AccountController::class, 'show']);
+            Route::patch('/me', [AccountController::class, 'update']);
+            Route::post('/owner/club-requests', [ClubController::class, 'requestPublication']);
+            Route::get('/owner/clubs', [ClubController::class, 'owned']);
+            Route::patch('/owner/clubs/{club}', [ClubController::class, 'update']);
+            Route::get('/admin/clubs', [ClubController::class, 'moderationQueue']);
+            Route::patch('/admin/clubs/{club}', [ClubController::class, 'moderate']);
+            Route::get('/bookings', [BookingController::class, 'mine']);
+            Route::post('/bookings', [BookingController::class, 'create']);
+            Route::post('/bookings/{booking}/cancel', [BookingController::class, 'cancel']);
+            Route::post('/owner/clubs/{club}/slots', [BookingController::class, 'addSlot']);
+            Route::get('/owner/clubs/{club}/bookings', [BookingController::class, 'ownerIndex']);
+            Route::patch('/owner/clubs/{club}/bookings/{booking}', [BookingController::class, 'decide']);
+            Route::get('/owner/clubs/{club}/plans', [PlanController::class, 'owned']);
+            Route::post('/owner/clubs/{club}/plans', [PlanController::class, 'store']);
+            Route::patch('/owner/clubs/{club}/plans/{plan}', [PlanController::class, 'update']);
+            Route::get('/subscriptions', [SubscriptionController::class, 'mine']);
+            Route::post('/subscriptions', [SubscriptionController::class, 'order']);
+            Route::post('/subscriptions/{subscription}/checkout', [SubscriptionController::class, 'checkout']);
+            Route::get('/subscriptions/{subscription}/payment-status', [SubscriptionController::class, 'paymentStatus']);
+            Route::get('/payments', [SubscriptionController::class, 'payments']);
+            Route::get('/payments/{payment}/receipt', [SubscriptionController::class, 'receipt']);
+            Route::get('/owner/clubs/{club}/payments', [SubscriptionController::class, 'clubPayments']);
+            Route::post('/subscriptions/{subscription}/attendance-token', [AttendanceController::class, 'issue'])->middleware('throttle:15,1,attendance-token');
+            Route::post('/owner/clubs/{club}/attendance/scan', [AttendanceController::class, 'scan'])->middleware('throttle:120,1,attendance-scan');
+            Route::get('/attendance', [AttendanceController::class, 'memberHistory']);
+            Route::get('/owner/clubs/{club}/attendance', [AttendanceController::class, 'clubHistory']);
+            Route::get('/notifications', [ExpiryNotificationController::class, 'index']);
+            Route::patch('/notifications/{notification}/read', [ExpiryNotificationController::class, 'read'])->whereNumber('notification');
+            Route::get('/admin/users', [AdminController::class, 'index']);
+            Route::patch('/admin/users/{user}', [AdminController::class, 'status']);
+            Route::get('/admin/metrics', [AdminController::class, 'metrics']);
+            Route::get('/owner/clubs/{club}/members', [ClubMemberController::class, 'index']);
+            Route::post('/owner/clubs/{club}/members', [ClubMemberController::class, 'add']);
+            Route::patch('/owner/clubs/{club}/members/{member}', [ClubMemberController::class, 'status']);
+            Route::get('/owner/clubs/{club}/subscriptions', [ClubMemberController::class, 'subscriptions']);
+            Route::get('/owner/clubs/{club}/trainers', [TrainerController::class, 'index']);
+            Route::patch('/owner/clubs/{club}/trainers/{trainer}', [TrainerController::class, 'status']);
+            Route::post('/owner/clubs/{club}/trainer-invitations', [TrainerController::class, 'invite'])->middleware('throttle:10,1,trainer-invite');
+            Route::post('/owner/clubs/{club}/assignments', [TrainerController::class, 'assign']);
+            Route::post('/owner/clubs/{club}/assignments/{assignment}/sessions', [TrainerController::class, 'session'])->whereNumber('assignment');
+            Route::post('/trainer/invitations/accept', [TrainerController::class, 'accept'])->middleware('throttle:10,1,invite-accept');
+            Route::get('/trainer/assignments', [TrainerController::class, 'assignments']);
+            Route::get('/trainer/sessions', [TrainerController::class, 'sessions']);
+            Route::post('/tools/calories', [SupportToolsController::class, 'calories']);
+            Route::get('/tools/assistant/questions', [SupportToolsController::class, 'questions']);
+            Route::post('/tools/assistant', [SupportToolsController::class, 'answer']);
+        });
+    });
+});
