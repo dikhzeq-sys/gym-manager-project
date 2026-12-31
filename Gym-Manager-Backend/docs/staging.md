@@ -30,7 +30,7 @@ NODE_EXTRA_CA_CERTS=/tmp/gym-caddy-ca.crt node ops/staging/load-check.cjs
 
 يشغّل الفحص 50 طلبًا متزامنًا في كل جولة ويحسب p95 لاستجابة دليل الأندية. يوثّق هذا قياسًا للـAPI في البيئة المختبرة. اختبار AT-10 في بيئة النشر يحتاج بيانات ممثلة للحجم المتوقع، وقياس توافر موثق خلال التشغيل.
 
-على Windows يمكن ضبط `NODE_EXTRA_CA_CERTS` لمسار الشهادة المحلية وتشغيل `node ops/staging/load-check.cjs`. راجع فحص قواعد البيانات والبريد وتنسيق الكود من [GitHub Actions](https://github.com/dikhzeq-sys/gym-manager/actions/workflows/backend.yml).
+على Windows يمكن ضبط `NODE_EXTRA_CA_CERTS` لمسار الشهادة المحلية وتشغيل `node ops/staging/load-check.cjs`. راجع فحص قواعد البيانات والبريد وتنسيق الكود من [GitHub Actions](https://github.com/dikhzeq-sys/gym-manager-project/actions/workflows/backend.yml).
 
 ## النسخ والاسترجاع
 
