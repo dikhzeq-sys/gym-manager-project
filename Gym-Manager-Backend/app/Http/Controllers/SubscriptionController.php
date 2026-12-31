@@ -9,6 +9,7 @@ use App\Models\Subscription;
 use App\Models\User;
 use App\Payments\Gateway;
 use App\Payments\GatewayUnavailable;
+use App\Payments\LahzaGateway;
 use App\Payments\PaymentConfirmation;
 use App\Support\Audit;
 use App\Support\ClubAccess;
@@ -67,14 +68,19 @@ class SubscriptionController
             ]);
         }, 3);
         try {
-            $checkoutUrl = $gateway->checkout($payment->reference, $payment->amount_minor, $payment->currency);
+            $checkoutUrl = $payment->checkout_url;
+            if ($checkoutUrl === null) {
+                $checkoutUrl = $gateway->checkout($payment->reference, $payment->amount_minor, $payment->currency, $request->user()->email);
+                $payment->forceFill(['checkout_url' => $checkoutUrl])->save();
+            }
         } catch (GatewayUnavailable) {
             return response()->json([
                 'code' => 'gateway_unavailable', 'message' => __('gym.gateway_unavailable'),
             ], 503);
         }
 
-        return response()->json(['data' => $payment->toArray() + ['checkout_url' => $checkoutUrl]]);
+        return response()->json(['data' => $payment->toArray() + ['checkout_url' => $checkoutUrl]])
+            ->header('Cache-Control', 'no-store');
     }
 
     public function webhook(Request $request): Response
@@ -84,7 +90,38 @@ class SubscriptionController
         } catch (GatewayUnavailable) {
             abort(503, __('gym.gateway_unavailable'));
         }
+        if ($confirmation === false) {
+            return response()->make();
+        }
         abort_if($confirmation === null, 401);
+        $this->settle($confirmation);
+
+        return $confirmation->provider === 'lahza' ? response()->make() : response()->noContent();
+    }
+
+    public function reconcile(Request $request, Subscription $subscription): JsonResponse
+    {
+        abort_unless($subscription->user_id === $request->user()->id, 404);
+        $gateway = $this->gateway();
+        abort_unless($gateway instanceof LahzaGateway, 503, __('gym.gateway_unavailable'));
+        $payment = $subscription->payments()->where('status', 'pending')->latest('id')->first();
+
+        if ($payment !== null) {
+            try {
+                $confirmation = $gateway->reconcile($payment->reference);
+            } catch (GatewayUnavailable) {
+                abort(503, __('gym.gateway_unavailable'));
+            }
+            if ($confirmation !== null && $confirmation->status !== 'pending') {
+                $this->settle($confirmation);
+            }
+        }
+
+        return $this->paymentStatus($request, $subscription->refresh());
+    }
+
+    private function settle(PaymentConfirmation $confirmation): void
+    {
         abort_unless(in_array($confirmation->status, ['succeeded', 'failed', 'pending'], true), 422);
         $payment = Payment::where('reference', $confirmation->reference)->firstOrFail();
         $userId = $payment->subscription->user_id;
@@ -110,8 +147,6 @@ class SubscriptionController
 
             $this->applyConfirmation($locked, $subscription, $confirmation);
         }, 3);
-
-        return response()->noContent();
     }
 
     public function mine(Request $request): JsonResponse
@@ -159,9 +194,13 @@ class SubscriptionController
 
     private function gateway(): Gateway
     {
-        abort_unless(app()->bound(Gateway::class), 503, 'بوابة الدفع غير مهيّأة.');
+        if (app()->bound(Gateway::class)) {
+            return app(Gateway::class);
+        }
+        $gateway = app(LahzaGateway::class);
+        abort_unless($gateway->configured(), 503, 'بوابة الدفع غير مهيّأة.');
 
-        return app(Gateway::class);
+        return $gateway;
     }
 
     private function applyConfirmation(Payment $payment, Subscription $subscription, PaymentConfirmation $event): void

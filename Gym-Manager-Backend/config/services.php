@@ -14,6 +14,11 @@ return [
     |
     */
 
+    'lahza' => [
+        'test_key' => env('LAHZA_TEST_SECRET_KEY'),
+        'callback_url' => env('LAHZA_TEST_CALLBACK_URL'),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

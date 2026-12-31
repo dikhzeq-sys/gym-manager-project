@@ -31,7 +31,7 @@ class SubscriptionTest extends TestCase
 
             public bool $unavailable = false;
 
-            public function checkout(string $reference, int $amount, string $currency): string
+            public function checkout(string $reference, int $amount, string $currency, string $email): string
             {
                 if ($this->unavailable) {
                     throw new GatewayUnavailable;

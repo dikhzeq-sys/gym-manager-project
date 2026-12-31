@@ -49,6 +49,7 @@ Route::prefix('api/v1')->group(function (): void {
             Route::post('/subscriptions', [SubscriptionController::class, 'order']);
             Route::post('/subscriptions/{subscription}/checkout', [SubscriptionController::class, 'checkout']);
             Route::get('/subscriptions/{subscription}/payment-status', [SubscriptionController::class, 'paymentStatus']);
+            Route::post('/subscriptions/{subscription}/payment-reconcile', [SubscriptionController::class, 'reconcile'])->middleware('throttle:10,1,payment-reconcile');
             Route::get('/payments', [SubscriptionController::class, 'payments']);
             Route::get('/payments/{payment}/receipt', [SubscriptionController::class, 'receipt']);
             Route::get('/owner/clubs/{club}/payments', [SubscriptionController::class, 'clubPayments']);

@@ -7,7 +7,7 @@
 | عام | GET clubs, clubs/{club}, clubs/{club}/plans, clubs/{club}/slots. قائمة النوادي تقبل q وcity وdistrict، أو latitude وlongitude للترتيب حسب القرب. استخدام المدينة يغطي رفض إذن الموقع. |
 | حساب | POST register, login, logout, forgot-password, reset-password. GET/PATCH me. تعديل البريد يتطلب كلمة المرور الحالية. يعرض الملف صلاحيات الأندية بحقل club_roles. |
 | عضو | GET/POST bookings، POST bookings/{booking}/cancel. الإنشاء يتوقع slot_id. تعارض السعة 409 مع alternatives. |
-| اشتراك | GET/POST subscriptions، POST subscriptions/{subscription}/checkout، GET subscriptions/{subscription}/payment-status. الإنشاء يطلب plan_id وترويسة Idempotency-Key. GET payments, payments/{payment}/receipt. |
+| اشتراك | GET/POST subscriptions، POST subscriptions/{subscription}/checkout، GET subscriptions/{subscription}/payment-status، POST subscriptions/{subscription}/payment-reconcile. الإنشاء يطلب plan_id وترويسة Idempotency-Key. GET payments, payments/{payment}/receipt. |
 | حضور وتنبيهات | POST subscriptions/{subscription}/attendance-token، GET attendance وnotifications، PATCH notifications/{notification}/read. |
 | مالك النادي | POST owner/club-requests. GET owner/clubs. تحت owner/clubs/{club} تتوفر بيانات النادي وإدارته وslots وbookings وplans وpayments وsubscriptions وmembers وtrainers وtrainer-invitations وassignments وattendance. التفاصيل الدقيقة في عرض المسارات عبر Artisan. |
 | مدرّب | POST trainer/invitations/accept برمز الدعوة، GET trainer/assignments وtrainer/sessions ضمن الإسناد الفعّال. |
@@ -20,6 +20,8 @@
 المبالغ المالية أعداد صحيحة من الوحدة الفرعية للعملة `amount_minor`. الحالة 422 تعيد أخطاء الحقول، 401 تدل على الحاجة للجلسة، 403 على غياب الصلاحية، و409 على تعارض حالة العملية. يعيد الخادم القوائم بصفحات مع كائنات في `data`.
 
 يعرض `payment-status` حالة الاشتراك وآخر محاولة دفع، أو المحاولة التي أصدرت الإيصال بعد التأكيد. تكون `payment` فارغة قبل إنشاء المحاولة. عند انقطاع المزوّد يرجع checkout حالة 503 مع `gateway_unavailable` ويعيد استخدام مرجع المحاولة المعلقة عند التكرار. عند تعطل SMTP ترجع دعوة المدرّب 503 مع `mail_unavailable`. يرجع طلب الاستعادة 202 بصيغة موحدة.
+
+يطلب العضو صاحب الاشتراك `payment-reconcile` بعد الرجوع من صفحة الدفع أو عند بقاء المحاولة معلّقة. يستعلم الخادم من Lahza بالمرجع المسجل محليًا ويطابق المبلغ والعملة قبل تحديث الحالة وفق نتيجة المزوّد. الرد بنفس بنية `payment-status`.
 
 تعرض قائمة أعضاء النادي حالة حساب المنصة في `status` وحالة العضو في النادي في `club_status`. يُحدّث مسار إدارة العضو حالة النادي، ويقبل العضو المسجّل في النادي أو الذي له اشتراك مدفوع فيه.
 

@@ -9,6 +9,8 @@ class Payment extends Model
 {
     protected $fillable = ['reference', 'amount_minor', 'currency', 'status', 'receipt_number'];
 
+    protected $hidden = ['checkout_url'];
+
     protected function casts(): array
     {
         return ['amount_minor' => 'integer'];
