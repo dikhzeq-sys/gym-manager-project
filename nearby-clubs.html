@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>النوادي القريبة | Gym Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="dashboard">
+    <aside class="sidebar">
+      <a class="logo logo-dark" href="index.html">
+        <span class="logo-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg></span>
+        <span class="logo-text">Gym Manager</span>
+      </a>
+      <div class="sidebar-line"></div>
+      <div class="menu-title">مساحة العضو</div>
+      <a class="menu-link" href="member-dashboard.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg><span>لوحة التحكم</span></a>
+      <a class="menu-link" href="member-clubs.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg><span>تصفح النوادي</span></a>
+      <a class="menu-link active" href="nearby-clubs.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6 7-11a7 7 0 1 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>النوادي القريبة</span></a>
+      <a class="menu-link" href="bookings.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><span>حجوزاتي</span></a>
+      <a class="menu-link" href="profile.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.5-7 8-7s8 3 8 7"/></svg><span>الملف الشخصي</span></a>
+      <a class="menu-link" href="calories.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v7a3 3 0 0 0 6 0V3M7 3v18M18 3c-2 0-3 3-3 7v3h3v8"/></svg><span>حاسبة السعرات</span></a>
+      <a class="menu-link" href="attendance.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v7M14 20h3"/></svg><span>رمز الحضور</span></a>
+      <a class="menu-link logout" href="index.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg><span>تسجيل الخروج</span></a>
+    </aside>
+
+    <main class="main-content">
+      <div class="top-bar">
+        <span class="small-path">مساحة العضو / Gym Manager</span>
+        <strong>أحمد السالم</strong>
+      </div>
+
+      <section class="content">
+        <div class="small-path">النوادي القريبة</div>
+        <div class="page-title">
+          <h1>النوادي القريبة</h1>
+          <p>حدد موقعك أو استعرض النوادي حسب المدينة.</p>
+        </div>
+
+        <div class="box">
+          <strong>الموقع الحالي: لم يتم تحديده بعد</strong>
+          <button class="btn btn-dark" id="locateBtn">تحديد موقعي</button>
+          <p id="locationResult" class="text-gray"></p>
+        </div>
+
+        <div class="club-layout mt-20">
+          <div class="map-box">خريطة توضيحية · مواقع النوادي</div>
+          <div class="box">
+            <h3>نوادٍ مدرجة</h3>
+            <p><strong>Technogym Gaza – تكنو جيم</strong><br><small class="text-gray">غزة، فلسطين</small></p>
+            <p><strong>Empire Gym</strong><br><small class="text-gray">النصيرات، فلسطين</small></p>
+            <p><strong>Champions Club</strong><br><small class="text-gray">غزة، فلسطين</small></p>
+            <p><strong>Pal-Fit Gym</strong><br><small class="text-gray">رام الله، فلسطين</small></p>
+            <p><strong>Tri Fitness Health Club</strong><br><small class="text-gray">البيرة، فلسطين</small></p>
+            <p><strong>GymNation Bur Dubai</strong><br><small class="text-gray">دبي، الإمارات</small></p>
+            <p><strong>Wellfit Meydan</strong><br><small class="text-gray">دبي، الإمارات</small></p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="js/app.js"></script>
+</body>
+</html>

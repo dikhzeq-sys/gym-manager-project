@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تسجيل الدخول | Gym Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="header">
+    <a class="logo" href="index.html">
+      <span class="logo-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg></span>
+      <span class="logo-text">Gym Manager</span>
+    </a>
+    <nav class="nav">
+      <a href="index.html">الرئيسية</a>
+      <a href="clubs.html">النوادي</a>
+      <a href="about.html">من نحن</a>
+    </nav>
+    <div class="header-buttons">
+      <a class="btn btn-white btn-small" href="login.html">تسجيل الدخول</a>
+      <a class="btn btn-dark btn-small" href="register.html">إنشاء حساب</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="login-page">
+      <div class="login-image">
+        <div>
+          <h2>تمارينك، على طريقتك</h2>
+          <p>اعثر على ناديك ونظّم حجوزاتك وابدأ رحلتك الرياضية مع Gym Manager.</p>
+        </div>
+      </div>
+
+      <div class="login-form">
+        <h1>مرحباً بعودتك</h1>
+        <p class="text-gray">سجّل دخولك للمتابعة إلى حسابك.</p>
+        <form class="form demo-form">
+          <div class="field">
+            <label>البريد الإلكتروني</label>
+            <input type="email" placeholder="name@example.com" required>
+          </div>
+          <div class="field">
+            <label>كلمة المرور</label>
+            <input type="password" placeholder="••••••••" required>
+          </div>
+          <button class="btn" type="submit">تسجيل الدخول</button>
+        </form>
+        <p class="text-gray">ليس لديك حساب؟ <a href="register.html"><strong>إنشاء حساب</strong></a></p>
+        <div class="tags">
+          <a class="btn btn-white btn-small" href="member-dashboard.html">عضو</a>
+          <a class="btn btn-white btn-small" href="owner-dashboard.html">صاحب نادٍ</a>
+          <a class="btn btn-white btn-small" href="admin-dashboard.html">مشرف</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <span>Gym Manager · منصتك لاكتشاف النوادي الرياضية</span>
+    <span>اكتشف ناديك وابدأ رحلتك</span>
+  </footer>
+  <script src="js/app.js"></script>
+</body>
+</html>

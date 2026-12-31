@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تفاصيل النادي | Gym Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="header">
+    <a class="logo" href="index.html">
+      <span class="logo-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg></span>
+      <span class="logo-text">Gym Manager</span>
+    </a>
+    <nav class="nav">
+      <a href="index.html">الرئيسية</a>
+      <a href="clubs.html">النوادي</a>
+      <a href="about.html">من نحن</a>
+    </nav>
+    <div class="header-buttons">
+      <a class="btn btn-white btn-small" href="login.html">تسجيل الدخول</a>
+      <a class="btn btn-dark btn-small" href="register.html">إنشاء حساب</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <a href="clubs.html" class="text-gray">← العودة إلى النوادي</a>
+
+    <div class="club-banner">
+      <img id="clubImage" src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=900&q=85" alt="Technogym Gaza">
+    </div>
+
+    <div class="club-layout">
+      <div class="box">
+        <h1 id="clubName">Technogym Gaza – تكنو جيم</h1>
+        <p class="rating" id="clubMeta">★ 4.6 · تل الهوى، غزة، فلسطين</p>
+        <p class="text-gray" id="clubDesc">نادي لياقة وتمارين قوة في حي تل الهوى بمدينة غزة.</p>
+        <hr>
+        <h3>المرافق</h3>
+        <div class="tags">
+          <span class="tag-item">أجهزة اللياقة</span>
+          <span class="tag-item">أوزان حرة</span>
+          <span class="tag-item">غرف تبديل</span>
+          <span class="tag-item">مدربون</span>
+        </div>
+      </div>
+
+      <div class="box">
+        <h3>مواعيد العمل</h3>
+        <p class="text-gray">يرجى التواصل مع النادي للتأكد من المواعيد.</p>
+        <a class="btn" href="login.html">احجز زيارتك ←</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <span>Gym Manager · منصتك لاكتشاف النوادي الرياضية</span>
+    <span>اكتشف ناديك وابدأ رحلتك</span>
+  </footer>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
