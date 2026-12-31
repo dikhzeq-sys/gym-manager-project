@@ -1,0 +1,5 @@
+{$STAGING_HOST:localhost} {
+    root * /srv/gym/public
+    php_fastcgi app:9000
+    file_server
+}

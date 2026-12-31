@@ -1,0 +1,80 @@
+name: Backend checks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Gym-Manager-Backend/**'
+      - '.github/workflows/backend.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'Gym-Manager-Backend/**'
+      - '.github/workflows/backend.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: Gym-Manager-Backend
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: disposable-ci-root
+          MYSQL_DATABASE: gym_manager_test
+          MYSQL_USER: gym_ci
+          MYSQL_PASSWORD: disposable-ci-user
+        ports:
+          - 33317:3306
+        options: >-
+          --health-cmd "mysql -h 127.0.0.1 -u gym_ci -pdisposable-ci-user gym_manager_test -e 'SELECT 1'"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Install locked dependencies
+        run: |
+          php --version
+          composer validate --no-check-publish
+          composer install --no-interaction --prefer-dist --no-progress
+          cp .env.example .env
+          php artisan key:generate --no-interaction
+      - name: Laravel formatting
+        run: php vendor/bin/pint --test
+      - name: PHPUnit with SQLite
+        run: php vendor/bin/phpunit
+      - name: PHPUnit with MySQL
+        env:
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 33317
+          DB_DATABASE: gym_manager_test
+          DB_USERNAME: gym_ci
+          DB_PASSWORD: disposable-ci-user
+        run: php vendor/bin/phpunit
+      - name: Local SMTP delivery and staging configuration
+        run: |
+          node tests/Fixtures/smtp-sink.cjs 25259 > "$RUNNER_TEMP/gym-smtp.log" &
+          smtp_pid=$!
+          trap 'kill "$smtp_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..30}; do
+            grep -q 'SMTP fixture ready' "$RUNNER_TEMP/gym-smtp.log" && break
+            sleep 0.2
+          done
+          grep -q 'SMTP fixture ready' "$RUNNER_TEMP/gym-smtp.log"
+          GYM_TEST_SMTP_PORT=25259 php vendor/bin/phpunit --filter MailDeliveryTest
+          test "$(grep -c 'Accepted test message' "$RUNNER_TEMP/gym-smtp.log")" -eq 2
+          bash -n ops/staging/backup.sh
+          bash -n ops/staging/restore-test.sh
+          APP_KEY=disposable-ci-key DB_PASSWORD=disposable-ci-user DB_ROOT_PASSWORD=disposable-ci-root \
+            docker compose --env-file ops/staging/staging.env.example -f ops/staging/compose.yml config --quiet
