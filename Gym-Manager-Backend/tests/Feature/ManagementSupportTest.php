@@ -53,6 +53,16 @@ class ManagementSupportTest extends TestCase
         $this->travel(4)->days();
         $this->actingAs($trainer)->getJson('/api/v1/trainer/assignments')->assertJsonCount(0, 'data');
         $this->getJson('/api/v1/trainer/sessions')->assertJsonCount(0, 'data');
+
+        $clubTime = now('Asia/Gaza')->addDays(10)->setTime(10, 0);
+        $mixedTime = [
+            'starts_at' => $clubTime->toDateTimeString(),
+            'ends_at' => $clubTime->copy()->utc()->addHour()->toIso8601String(),
+        ] + $data;
+        $this->actingAs($owner)->postJson("$base/assignments", $mixedTime)->assertCreated();
+        $this->postJson("$base/assignments", [
+            'ends_at' => $clubTime->copy()->utc()->toIso8601String(),
+        ] + $mixedTime)->assertUnprocessable()->assertJsonValidationErrors('ends_at');
     }
 
     public function test_fr16_admin_handle_account_status_and_fr17_fr18_support_tools(): void

@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class TrainerController
@@ -100,9 +101,14 @@ class TrainerController
         $data = $request->validate([
             'trainer_id' => ['required', 'integer', 'exists:users,id'],
             'member_id' => ['required', 'integer', 'different:trainer_id', 'exists:users,id'],
-            'starts_at' => ['required', 'date'], 'ends_at' => ['required', 'date', 'after:starts_at'],
+            'starts_at' => ['required', 'date'], 'ends_at' => ['required', 'date'],
             'training_notes' => ['sometimes', 'nullable', 'string', 'max:2000'],
         ]);
+        $startsAt = Carbon::parse($data['starts_at'], $club->timezone)->utc();
+        $endsAt = Carbon::parse($data['ends_at'], $club->timezone)->utc();
+        if ($endsAt->lte($startsAt)) {
+            throw ValidationException::withMessages(['ends_at' => 'وقت انتهاء الإسناد يجب أن يكون بعد وقت بدايته.']);
+        }
         $trainer = $this->role($club->id, $data['trainer_id'], 'trainer')->exists();
         $memberRole = $this->role($club->id, $data['member_id'], 'member')->first();
         $activeSubscription = Subscription::where('club_id', $club->id)->where('user_id', $data['member_id'])
@@ -112,8 +118,7 @@ class TrainerController
 
         $id = DB::table('trainer_assignments')->insertGetId([
             'club_id' => $club->id, 'trainer_id' => $data['trainer_id'], 'member_id' => $data['member_id'],
-            'starts_at' => Carbon::parse($data['starts_at'], $club->timezone)->utc(),
-            'ends_at' => Carbon::parse($data['ends_at'], $club->timezone)->utc(),
+            'starts_at' => $startsAt, 'ends_at' => $endsAt,
             'training_notes' => $data['training_notes'] ?? null, 'created_at' => now(), 'updated_at' => now(),
         ]);
 
